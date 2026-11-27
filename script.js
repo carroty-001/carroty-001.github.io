@@ -16,7 +16,7 @@ function renderDetailContent(p){
  document.querySelector('#modalDetailImages').innerHTML=sources.map((src,i)=>`<figure class="detail-image"><img src="${esc(src)}" alt="${esc(p.name)} 설명사진 ${i+1}" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><figcaption class="detail-image-error" hidden>설명사진을 불러오지 못했어요.</figcaption></figure>`).join('');
  document.querySelector('#modalDetailSection').classList.toggle('hidden',!sources.length&&!description.trim());
 }
-let P=[],cat="전체",st="selling",page=1,per=18,SETTINGS={categories:[],statuses:[],kakaoUrl:"https://open.kakao.com/o/sFesMABh",newDays:3};
+let P=[],cat="전체",st="all",page=1,per=18,SETTINGS={categories:[],statuses:[],kakaoUrl:"https://open.kakao.com/o/sFesMABh",newDays:3};
 let F=new Set(JSON.parse(localStorage.getItem("dangniFavs")||"[]"));
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const money=n=>Number(n).toLocaleString("ko-KR",{maximumFractionDigits:10});
