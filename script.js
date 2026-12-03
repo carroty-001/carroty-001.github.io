@@ -569,6 +569,10 @@ $("#sortFilter").onchange=()=>{page=1;render()};
 $("#searchInput").oninput=()=>{page=1;render();scheduleHotSearch()};$("#clearSearch").onclick=()=>{clearTimeout(hotSearchTimer);$("#searchInput").value="";page=1;render()};$("#statusFilter").onchange=e=>{st=e.target.value;page=1;render()};$("#favoritesBtn").onclick=showFav;$("#basketInquiry").onclick=inquire;
 document.querySelectorAll("[data-close-modal]").forEach(x=>x.onclick=()=>{$("#productModal").classList.add("hidden");document.body.style.overflow=""});document.querySelectorAll("[data-fav-close]").forEach(x=>x.onclick=()=>{$("#favoritePanel").classList.add("hidden");document.body.style.overflow=""});
 let syncing=false;
+const productBackupKey='dangniLastGoodProductsV1';
+function validProductBackup(a){return Array.isArray(a)&&a.length>0&&a.every(p=>p&&typeof p.id==='string'&&p.id.trim()&&typeof p.name==='string'&&p.name.trim())&&new Set(a.map(p=>p.id)).size===a.length}
+function readProductBackup(){try{const a=JSON.parse(localStorage.getItem(productBackupKey)||'null');return validProductBackup(a)?a:null}catch(e){return null}}
+function saveProductBackup(a){try{localStorage.setItem(productBackupKey,JSON.stringify(a))}catch(e){console.warn('[당그니네 밭] 최신 상품 백업 저장 실패:',e)}}
 function syncMessage(t){}
 function applyProducts(a){
  P=a;SETTINGS.categories=[...new Set(P.map(p=>p.category).filter(Boolean))];
@@ -577,14 +581,16 @@ function applyProducts(a){
  render();if(!$("#favoritePanel").classList.contains("hidden"))showFav();
  if(!$("#productModal").classList.contains("hidden")){let id=$("#modalId").textContent;if(P.some(p=>p.id===id))openDetail(id);else{$("#productModal").classList.add("hidden");document.body.style.overflow=""}}
 }
-async function refreshSheet(){if(syncing)return;syncing=true;try{applyProducts(await fetchSheetProducts());syncMessage('🌱 작물 정보가 새로 반영됐어요')}catch(e){syncMessage('🌱 시트 연결이 잠시 지연되어 마지막 작물 정보를 보여드려요')}finally{syncing=false}}
+async function refreshSheet(){if(syncing)return;syncing=true;try{const a=await fetchSheetProducts();if(!validProductBackup(a))throw Error('상품 데이터가 비어 있거나 올바르지 않습니다');applyProducts(a);saveProductBackup(a);syncMessage('🌱 작물 정보가 새로 반영됐어요')}catch(e){console.warn('[당그니네 밭] 상품 동기화 실패:',e);syncMessage('🌱 시트 연결이 잠시 지연되어 마지막 작물 정보를 보여드려요')}finally{syncing=false}}
 async function startShop(){
  try{const r=await fetch('settings.json?'+Date.now());if(r.ok)SETTINGS={...SETTINGS,...await r.json()}}catch(e){}
  SETTINGS.statuses=[{value:'selling',label:'판매중'},{value:'soldout',label:'판매완료'},{value:'unavailable',label:'미판매'},{value:'set',label:'세트판매'}];
  $("#statusFilter").innerHTML='<option value="all">전체 상태</option>'+SETTINGS.statuses.filter(x=>x.value!=="unknown").map(x=>`<option value="${esc(x.value)}">${esc(x.label)}</option>`).join('');
  $("#statusFilter").value=st;
  $("#categoryFilter").onchange=e=>{cat=e.target.value;page=1;render()};saveFav();setPer();
- try{const r=await fetch('products.json?'+Date.now());if(r.ok)applyProducts(await r.json())}catch(e){}
+ const backup=readProductBackup();
+ if(backup)applyProducts(backup);
+ else try{const r=await fetch('products.json?'+Date.now());if(r.ok)applyProducts(await r.json())}catch(e){}
  await refreshSheet();setInterval(()=>{if(!document.hidden)refreshSheet()},180000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSheet()});
 }
