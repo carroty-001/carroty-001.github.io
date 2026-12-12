@@ -575,7 +575,8 @@ function readProductBackup(){try{const a=JSON.parse(localStorage.getItem(product
 function saveProductBackup(a){try{localStorage.setItem(productBackupKey,JSON.stringify(a))}catch(e){console.warn('[당그니네 밭] 최신 상품 백업 저장 실패:',e)}}
 function syncMessage(t){}
 function applyProducts(a){
- P=a.filter(p=>!isSoldOut(p));$("favoriteCount").textContent=P.filter(p=>F.has(p.id)).length;SETTINGS.categories=[...new Set(P.map(p=>p.category).filter(Boolean))];
+ SETTINGS.categories=[...new Set(a.map(p=>p.category).filter(Boolean))];
+ P=a.filter(p=>!isSoldOut(p));$("favoriteCount").textContent=P.filter(p=>F.has(p.id)).length;
  if(!SETTINGS.categories.includes(cat))cat="전체";
  $("#categoryFilter").innerHTML=["전체",...SETTINGS.categories].map(c=>`<option value="${esc(c)}">${c==="전체"?"전체 카테고리":esc(c)}</option>`).join("");$("#categoryFilter").value=cat;
  render();if(!$("#favoritePanel").classList.contains("hidden"))showFav();
