@@ -576,7 +576,7 @@ function saveProductBackup(a){try{localStorage.setItem(productBackupKey,JSON.str
 function syncMessage(t){}
 function applyProducts(a){
  SETTINGS.categories=[...new Set(a.map(p=>p.category).filter(Boolean))];
- P=a.filter(p=>!isSoldOut(p));$("favoriteCount").textContent=P.filter(p=>F.has(p.id)).length;
+ P=a.filter(p=>!isSoldOut(p));
  if(!SETTINGS.categories.includes(cat))cat="전체";
  $("#categoryFilter").innerHTML=["전체",...SETTINGS.categories].map(c=>`<option value="${esc(c)}">${c==="전체"?"전체 카테고리":esc(c)}</option>`).join("");$("#categoryFilter").value=cat;
  render();if(!$("#favoritePanel").classList.contains("hidden"))showFav();
